@@ -26,7 +26,7 @@ def sensor_frame(n=60, seed=0):
 
 def test_notebook_copy_matches_module():
     """The notebook carries a copy of secom_utils.py for Colab; it must not drift."""
-    nb = json.loads((ROOT / 'notebooks' / 'SECOM_Final.ipynb').read_text())
+    nb = json.loads((ROOT / 'research' / 'SECOM_Final.ipynb').read_text())
     code = '\n'.join(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code')
     copy = re.search(r"SECOM_UTILS_SOURCE = r'''(.*?)'''", code, re.S).group(1)
     assert copy == (ROOT / 'src' / 'secom_utils.py').read_text()

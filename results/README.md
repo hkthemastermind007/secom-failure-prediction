@@ -1,6 +1,6 @@
 # Results
 
-Everything here is written by the last cell of `notebooks/SECOM_Final.ipynb` (section 16). Rerunning the notebook overwrites these files. Section numbers below refer to the notebook.
+Everything here is written by the last cell of `research/SECOM_Final.ipynb` (section 16). Rerunning the notebook overwrites these files. Section numbers below refer to the notebook.
 
 ## Tables (.csv)
 
