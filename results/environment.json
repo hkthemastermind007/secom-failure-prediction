@@ -1,0 +1,14 @@
+{
+  "python": "3.13.18",
+  "seed": 42,
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "openpyxl": "3.1.5",
+    "shap": "0.54.1"
+  },
+  "workbook_sha256": "c32faa52d41f2272f227d2377c504e10c5e47a793e038d85040f149abe3d178e"
+}

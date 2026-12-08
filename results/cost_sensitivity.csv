@@ -1,0 +1,4 @@
+,Missed_CAD,False_alert_CAD,Review_CAD,Review_fraction_from_dev,Model_policy_CAD,Review_none_CAD,Review_all_CAD,Random_same_fraction_CAD,Recall,Alerts
+0,1000,250,50,0.01,27500,26000,134800,27155,0.0,5
+1,5000,250,50,0.02,127750,130000,134800,130102,0.038461538461538464,10
+2,25000,250,50,1.0,134800,650000,134800,134800,1.0,471

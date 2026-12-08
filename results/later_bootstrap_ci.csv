@@ -1,0 +1,8 @@
+,Configuration,ROC_AUC 95% CI,Average_precision 95% CI,Recall 95% CI
+0,Dummy (prior) / cleaned,0.500 to 0.500,0.055 to 0.055,n/a
+1,Isolation forest / cleaned,0.376 to 0.585,0.045 to 0.075,0.000 to 0.269
+2,Logistic regression / cleaned,0.481 to 0.686,0.055 to 0.101,0.077 to 0.385
+3,Hist gradient boosting / cleaned,0.421 to 0.626,0.048 to 0.083,0.077 to 0.346
+4,Random forest / cleaned,0.416 to 0.633,0.049 to 0.121,0.077 to 0.385
+5,Random forest / correlation_filtered,0.514 to 0.729,0.062 to 0.120,0.231 to 0.615
+6,Hist gradient boosting / top_10,0.446 to 0.666,0.054 to 0.157,0.077 to 0.385

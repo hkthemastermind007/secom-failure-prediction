@@ -1,0 +1,9 @@
+,Whole-dataset count
+Raw sensors,590.0
+Constant or all-missing,116.0
+More than 50% missing (not constant),28.0
+Kept after missing/constant rules,446.0
+Pairs with |r| > 0.95,272.0
+Removed by correlation rule,174.0
+Kept after correlation rule,272.0
+"Missing cells, whole sensor table (%)",4.54

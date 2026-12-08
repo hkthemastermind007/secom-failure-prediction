@@ -1,0 +1,4 @@
+,Scenario,Catch_rate,Failures_caught_per_year,Late_failure_cost_avoided_per_year
+0,Feasibility assumption (50% caught),0.5,165.60509554140128,4140127.388535032
+1,"Selected model, later runs, 20% review",0.23076923076923078,76.43312101910828,1910828.0254777072
+2,Random inspection of the same 20%,0.20169851380042464,66.80460329695593,1670115.0824238984

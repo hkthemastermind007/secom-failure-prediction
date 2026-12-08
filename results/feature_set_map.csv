@@ -1,0 +1,11 @@
+,Feature_set,Rule,Sensors_used,Model_inputs,Missingness_indicators,Used_in_sections
+0,cleaned,drop constant and >50%-missing sensors,444,444,0,"random CV (6, 6.1), tuning (7), comparison (8), selected model (9 to 13)"
+1,correlation_filtered,"cleaned, then drop one of each pair with |r| > 0.95",271,271,0,"comparison (8), runner-up (9, 10), ensemble (10.1)"
+2,top_10,"cleaned, then the 10 best ANOVA F-scores (refit per window)",10,10,0,"comparison (8), compact model (9, 13)"
+3,top_20,"cleaned, then the 20 best ANOVA F-scores (refit per window)",20,20,0,comparison (8)
+4,top_25,"cleaned, then the 25 best ANOVA F-scores (refit per window)",25,25,0,comparison (8)
+5,top_40,"cleaned, then the 40 best ANOVA F-scores (refit per window)",40,40,0,comparison (8)
+6,top_49,"cleaned, then the 49 best ANOVA F-scores (refit per window)",49,49,0,comparison (8)
+7,cleaned_missingness,cleaned + a 0/1 missing indicator per sensor,444,744,300,comparison (8)
+8,correlation_filtered_missingness,correlation-filtered + missing indicators,271,459,188,comparison (8)
+9,relaxed_missingness,sensors up to 90% missing + missing indicators,460,776,316,comparison (8)
