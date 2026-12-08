@@ -1,8 +1,10 @@
 # SECOM: predicting wafer line-test failures from process sensors
 
-[![tests](https://github.com/hkthemastermind007/secom-failure-prediction/actions/workflows/tests.yml/badge.svg)](https://github.com/hkthemastermind007/secom-failure-prediction/actions/workflows/tests.yml) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hkthemastermind007/secom-failure-prediction/blob/main/notebooks/SECOM_Final.ipynb)
+[![tests](https://github.com/hkthemastermind007/secom-failure-prediction/actions/workflows/tests.yml/badge.svg)](https://github.com/hkthemastermind007/secom-failure-prediction/actions/workflows/tests.yml) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hkthemastermind007/secom-failure-prediction/blob/main/research/SECOM_Final.ipynb)
 
 MEC E 594 (Applied Machine Learning) final project, Group 4: Harshit Kanwar, Purvang Mistry, Balaji Mohan and Yiwei Peng. University of Alberta, Fall 2026.
+
+The repository has three main documents: this README (overview, where things are, how to run training and evaluation), the [model card](MODEL_CARD.md) for the selected model, and the [architecture and next steps](ARCHITECTURE.md), with diagrams of how the model could be deployed.
 
 ## Question
 
@@ -48,7 +50,7 @@ The best ROC AUC in the project is 0.735, from a random forest under random cros
 
 | | Random stratified 5-fold cross-validation | Chronological hold-out |
 |---|---|---|
-| Design | All 1,567 runs shuffled into five class-balanced folds; each fold tested once; scores averaged | Trained on the first 1,096 runs by timestamp (July to mid-September 2008); scored once on the 471 later runs, which include 26 failures |
+| Design | All 1,567 runs shuffled into five class-balanced folds; each fold tested once; scores averaged | Trained on the first 1,096 runs by timestamp (19 July to 26 September 2008); scored once on the 471 later runs, which include 26 failures |
 | Question | Do the sensors carry signal, and which model family captures it? | Does the model generalise to runs later in time? |
 | Best ROC AUC | 0.735 ± 0.019 (random forest) | 0.580, 95% CI 0.46 to 0.69 (soft-voting ensemble of the top 3) |
 | Random forest, cleaned sensors | 0.735 | 0.526, 95% CI 0.42 to 0.63 (the model selected on development data) |
@@ -76,47 +78,67 @@ The 0.580 comes with two caveats. The ensemble was tried after the selected mode
 ## Repository layout
 
 ```
-data/            SECOM_data.xlsx and its source note
-notebooks/
-  SECOM_Final.ipynb    the submitted analysis, executed with outputs
+README.md          overview, layout, how to run (this file)
+MODEL_CARD.md      model card for the selected model
+ARCHITECTURE.md    system diagrams, deployment proposal and next steps
+
+src/               training and evaluation code (held to the code-quality standard)
+  secom_utils.py     reusable components: data loading and validation, SensorFilter,
+                     model factory, alert rule, metrics, bootstrap intervals
+  pipeline.py        training and evaluation pipeline (command line)
+configs/
+  selected_model.json  the selected model, feature set and hyperparameters
+tests/             pytest checks for both modules, run by GitHub Actions on every push
+
+research/          research notebooks (analysis and model selection)
+  SECOM_Final.ipynb    full analysis, executed with outputs; imports src/secom_utils.py
   archive/             earlier feasibility and draft notebooks, kept for history
-src/
-  secom_utils.py       data loading, preprocessing pipeline, models, metrics
-results/         tables (.csv), figures/ (.png), run_manifest.json, environment.json
-                 (results/README.md says which notebook section made each file)
-docs/            feasibility report and final presentation (PDF)
-tests/           pytest checks on the helper module and the data
-.github/workflows/tests.yml   runs the tests on every push
-requirements.txt
-LICENSE          MIT for the code; the dataset keeps its CC BY 4.0 licence
+
+data/              SECOM_data.xlsx and its source note
+results/           tables (.csv), figures/ (.png), run_manifest.json, environment.json
+                   (results/README.md says which notebook section made each file)
+  pipeline/          metrics.json and later_scores.csv written by src/pipeline.py
+docs/              feasibility report and final presentation (PDF)
+models/            trained model written by the pipeline (not committed; rebuild with the command below)
+requirements.txt, pytest.ini, .github/workflows/tests.yml, LICENSE (MIT for the code; the data keeps its CC BY 4.0 licence)
 ```
 
 ## How to run
 
-Locally:
+### Training and evaluation
 
 ```
 pip install -r requirements.txt
-jupyter notebook notebooks/SECOM_Final.ipynb    # then Run All
+python src/pipeline.py train      # fit the selected model on the first 1,096 runs, save models/selected_model.joblib
+python src/pipeline.py evaluate   # score the later 471 runs, write results/pipeline/metrics.json and later_scores.csv
+python src/pipeline.py all        # both steps
 ```
+
+The pipeline reads the model, feature set and hyperparameters from `configs/selected_model.json` and the data from `data/SECOM_data.xlsx` (change them with `--config`, `--data`, `--model` and `--out`). It reproduces the project's result exactly: ROC AUC 0.526 on the later runs, with 6 failures caught, 20 missed and 89 false alarms at a 20% review budget. Both steps together take about 20 seconds on a two-core machine.
+
+### Research notebook
+
+```
+jupyter notebook research/SECOM_Final.ipynb    # then Run All
+```
+
+The notebook holds the full analysis: EDA, the comparison of models and feature sets that chose the configuration, the later-period evaluation, drift, cost and SHAP. It writes every table and figure in `results/`.
 
 On Google Colab, either:
 
-- upload `notebooks/SECOM_Final.ipynb` to Colab, put `SECOM_data.xlsx` in the Files panel (`/content`), and Run All. The notebook contains an exact copy of `src/secom_utils.py` and writes it next to itself when the `src/` folder is missing; or
+- use the Colab badge at the top (or upload `research/SECOM_Final.ipynb`), put `SECOM_data.xlsx` from `data/` in the Files panel (`/content`), and Run All. The notebook contains an exact copy of `src/secom_utils.py` and writes it next to itself when the `src/` folder is missing; or
 - clone the repository and run it from there:
 
 ```
 !git clone https://github.com/hkthemastermind007/secom-failure-prediction.git
 %cd secom-failure-prediction
 !pip install -q -r requirements.txt
-# open notebooks/SECOM_Final.ipynb and Run All
+# open research/SECOM_Final.ipynb and Run All
 ```
-
-The Colab badge at the top opens the notebook straight from GitHub; upload `SECOM_data.xlsx` (from `data/`) to the Files panel before Run All.
 
 Colab ships its own package versions, so random forest scores can differ slightly from the saved outputs. Install `requirements.txt` and restart the runtime to reproduce them exactly.
 
-Run time depends on the machine and how many CPU cores it has, so allow extra time for a full run. All randomness uses seed 42, and the notebook records package versions and the workbook's SHA-256 hash in `results/environment.json`. Results were produced with Python 3.13 and the versions pinned in `requirements.txt`. Other scikit-learn versions can shift random forest scores slightly.
+Run time depends on the machine and how many CPU cores it has, so allow extra time for a full run of the notebook. All randomness uses seed 42, and the notebook records package versions and the workbook's SHA-256 hash in `results/environment.json`. Results were produced with Python 3.13 and the versions pinned in `requirements.txt`. Other scikit-learn versions can shift random forest scores slightly.
 
 ### Tests
 
@@ -125,7 +147,18 @@ pip install -r requirements.txt
 pytest
 ```
 
-The tests check that the sensor filter learns only from training rows, that the 20% alert rule flags the right number of runs, that metrics are blank for a model that can't rank, that every model family fits and scores, that the workbook loads as documented, and that the copy of `secom_utils.py` inside the notebook matches `src/`. GitHub Actions runs them on every push.
+The 19 tests cover the pipeline and the reusable components:
+
+- the pipeline reproduces the reported result end to end (ROC AUC 0.526; 6 caught, 20 missed, 89 false alarms);
+- the chronological split gives 1,096 and 471 runs with 78 and 26 failures, and never puts one timestamp on both sides;
+- the sensor filter learns only from training rows;
+- the 20% alert rule flags the right number of runs;
+- metrics are blank for a model that can't rank;
+- every model family fits and scores;
+- the workbook loads as documented;
+- the copy of `secom_utils.py` inside the notebook matches `src/`.
+
+GitHub Actions runs them on every push.
 
 ## Method in brief
 
