@@ -42,6 +42,37 @@ Marcin Mizianty's feedback on the feasibility report (score 9.5) had two deducti
 
 The responsible-AI points the feedback praised (false alarms, intellectual property, drift, human oversight) are revisited with the final results in section 14.2.
 
+## Why the best score is 0.735 under random cross-validation but 0.58 under chronological evaluation
+
+The best ROC AUC in the project is 0.735, from a random forest under random cross-validation. The best under chronological evaluation is 0.580, from a soft-voting ensemble. The gap comes from the validation design, not from the models.
+
+| | Random stratified 5-fold cross-validation | Chronological hold-out |
+|---|---|---|
+| Design | All 1,567 runs shuffled into five class-balanced folds; each fold tested once; scores averaged | Trained on the first 1,096 runs by timestamp (July to mid-September 2008); scored once on the 471 later runs, which include 26 failures |
+| Question | Do the sensors carry signal, and which model family captures it? | Does the model generalise to runs later in time? |
+| Best ROC AUC | 0.735 ± 0.019 (random forest) | 0.580, 95% CI 0.46 to 0.69 (soft-voting ensemble of the top 3) |
+| Random forest, cleaned sensors | 0.735 | 0.526, 95% CI 0.42 to 0.63 (the model selected on development data) |
+| Recall at 20% review | 0.48 (random forest) | 0.23, 6 of 26 (selected model); 0.31, 8 of 26 (ensemble) |
+
+The fairest comparison is the same random forest on the same sensors under both designs: 0.735 against 0.526. The ensemble recovers part of that drop, reaching 0.580, but stays well below 0.735.
+
+Random cross-validation lets look-ahead into the training data. Folds mix runs from all three months, so the model trains on September and October runs and is tested on July and August runs. A deployed model never has that information: every new run comes after its training data.
+
+Random folds also hide distribution shift, because training and test sets always come from the same mix of periods. Between the development and later periods (notebook sections 4.2, 4.3, 4.6 and 12):
+
+- The failure rate fell from 7.1% to 5.5%, a prior shift.
+- A block of 20 sensors changed its missing-value pattern, consistent with a logging change.
+- 60 sensors shifted their distributions (Kolmogorov-Smirnov test), a covariate shift.
+- A high-risk cluster of runs found in the PCA disappeared.
+
+Chronological evaluation exposes all of these, so its estimates are lower and are the ones that apply to deployment.
+
+Using all 1,567 runs doesn't close the gap. A deployed model would be retrained on all history and then score future runs. The expanding-window evaluation simulates this (notebook section 12). With 271, 551, 824 and 1,096 training runs, ROC AUC on the next block was 0.526, 0.499, 0.652 and 0.526. More data didn't move the model toward 0.735. A sliding window that trains only on the most recent block did worse, scoring 0.362 on the later runs.
+
+The random cross-validation result is still useful. It shows real signal: every trained model beats the prior baseline, and the random forest's balanced error rate (0.328) matches the published UCI baseline (0.335). We used it to compare model families. As an estimate of deployed performance it's optimistic. It implies catching about half of all failures at a 20% review budget, against a quarter to a third on later runs.
+
+The 0.580 comes with two caveats. The ensemble was tried after the selected model's 0.526 was known (notebook section 10.1), so it's reported as a follow-up and not as the project's headline result. And its 95% interval, like the selected model's, includes 0.5. It's the first candidate to re-test on new data. Marcin's feedback on the feasibility report asked us to investigate this gap between random and chronological validation.
+
 ## Repository layout
 
 ```
