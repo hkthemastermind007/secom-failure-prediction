@@ -22,15 +22,19 @@ Reaching 60% recall on the later runs would need 52% of runs reviewed with the s
 
 ## Response to the feasibility review
 
-| Feedback on the initial feasibility report | Where the final project answers it |
-|---|---|
-| 272 vs 446 sensors: which features does each experiment use? | Notebook sections 4.1 and 8.1 (feature-set map: rule, sensors used, experiments) |
-| When are sensor measurements available relative to the process and the final test? | Section 14.1: SECOM has one timestamp per run and no sensor timing; what the fab would need to confirm |
-| Investigate the random vs chronological gap | Sections 4.3, 4.6, 10, 10.1, 10.2 (seed stability) and 12 |
-| Analyse false positives and false negatives | Sections 9 and 9.1 |
-| Compare a smaller sensor subset with the full set | Sections 8, 8.1, 10.1 and 13 |
-| Cost-sensitive metrics and realistic early-warning decisions | Sections 11 and 11.1 (the feasibility business case recomputed) |
-| Responsible-AI points (false alarms, IP, drift, human oversight) | Section 14.2 |
+Marcin Mizianty's feedback on the feasibility report (score 9.5) had two deductions and five recommendations. Each is answered below, with the notebook section to check.
+
+| Feedback | What we did | Notebook |
+|---|---|---|
+| Deduction (data context): 590 sensors reduced to about 272 on one slide, 446 used in the results; which features does each experiment use? | Both are stages of one cleaning chain on the whole dataset: 590 sensors, minus 116 constant or all-missing and 28 more than 50% missing, gives 446 (the "cleaned" set); dropping one of each sensor pair with \|r\| > 0.95 then gives 272 (the "correlation-filtered" set). Models learn these rules from their own training rows, so on the development runs the sets have 444 and 271 sensors. The selected model uses the cleaned set; a feature-set map lists every set's rule, size and the experiments that use it. | 4.1, 8.1; `results/feature_set_map.csv` |
+| Deduction (technical approach): when are sensor measurements available relative to the production stages and the final test? | SECOM cannot say: each run has one timestamp (the test point) and the sensors are anonymous, with no process step or read time. We state this as a limit on the business case, treat our results as an upper bound for an early-warning model, and list what the fab would need to provide (a sensor-to-step map, then retraining on sensors read before a decision point). | 14.1 |
+| Investigate the gap between random and chronological validation | Traced to a falling failure rate (7.1% to 5.5%), a logging change in a block of 20 sensors, 60 sensors shifting, a high-risk run group that disappears, and too few failures to rank models reliably (development and later scores are not positively related; the random seed alone moves the later score from 0.49 to 0.60). | 4.2, 4.3, 4.6, 10, 10.1, 10.2, 12 |
+| Prioritise appropriate validation and analyse false positives and false negatives | Model choice uses only time-ordered expanding windows on the earlier 70% of runs; the later 471 runs are held out for the final check. At a 20% review budget the selected model catches 6 failures, misses 20 and raises 89 false alarms; caught and missed failures are compared by month and with SHAP. | 5, 9, 9.1, 13 |
+| Test whether a smaller sensor subset keeps the useful information, compared with the larger set | Ten feature sets compared, from 10 to 460 sensors. A 10-sensor model keeps about 74% of the development score and scores 0.558 on the later runs against 0.526 for all 444; L1 and mutual-information selection were tried as follow-ups. | 8, 8.1, 10.1, 13 |
+| Connect the evaluation to the business goal with cost-sensitive metrics or alert thresholds, and discuss whether early-warning decisions are realistic | Review budgets from 5% to 50%, total cost of each policy under several cost assumptions, and the feasibility business case recomputed: the model adds about $240K a year over random checks, against a $300K first-year cost. Whether any alert is early enough depends on sensor timing (previous rows). | 11, 11.1, 14.1 |
+| Overall: emphasise understanding the data, generalisation over time and trade-offs over maximising performance | The project is built around the time-ordered test and its failure; the README answer above and the findings section report that the 60% target is not met and why. | 4, 9 to 12, 15 |
+
+The responsible-AI points the feedback praised (false alarms, intellectual property, drift, human oversight) are revisited with the final results in section 14.2.
 
 ## Repository layout
 
