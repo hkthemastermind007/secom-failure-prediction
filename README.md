@@ -42,7 +42,10 @@ notebooks/
 src/
   secom_utils.py       data loading, preprocessing pipeline, models, metrics
 results/         tables (.csv), figures/ (.png), run_manifest.json, environment.json
+                 (results/README.md says which notebook section made each file)
+docs/            feasibility report and final presentation (PDF)
 requirements.txt
+LICENSE          MIT for the code; the dataset keeps its CC BY 4.0 licence
 ```
 
 ## How to run
@@ -60,8 +63,8 @@ On Google Colab, either:
 - clone the repository and run it from there:
 
 ```
-!git clone https://github.com/hkthemastermind007/MR.-X-SECOM-semiconductor-yield-failure-prediction.git
-%cd MR.-X-SECOM-semiconductor-yield-failure-prediction
+!git clone https://github.com/hkthemastermind007/secom-failure-prediction.git
+%cd secom-failure-prediction
 !pip install -q -r requirements.txt
 # open notebooks/SECOM_Final.ipynb and Run All
 ```
