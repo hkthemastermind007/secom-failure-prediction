@@ -116,7 +116,7 @@ The Colab badge at the top opens the notebook straight from GitHub; upload `SECO
 
 Colab ships its own package versions, so random forest scores can differ slightly from the saved outputs. Install `requirements.txt` and restart the runtime to reproduce them exactly.
 
-A full run takes about four minutes on a laptop. All randomness uses seed 42, and the notebook records package versions and the workbook's SHA-256 hash in `results/environment.json`. Results were produced with Python 3.13 and the versions pinned in `requirements.txt`. Other scikit-learn versions can shift random forest scores slightly.
+Run time depends on the machine and how many CPU cores it has, so allow extra time for a full run. All randomness uses seed 42, and the notebook records package versions and the workbook's SHA-256 hash in `results/environment.json`. Results were produced with Python 3.13 and the versions pinned in `requirements.txt`. Other scikit-learn versions can shift random forest scores slightly.
 
 ### Tests
 
