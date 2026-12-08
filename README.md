@@ -1,5 +1,7 @@
 # SECOM: predicting wafer line-test failures from process sensors
 
+[![tests](https://github.com/hkthemastermind007/secom-failure-prediction/actions/workflows/tests.yml/badge.svg)](https://github.com/hkthemastermind007/secom-failure-prediction/actions/workflows/tests.yml) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/hkthemastermind007/secom-failure-prediction/blob/main/notebooks/SECOM_Final.ipynb)
+
 MEC E 594 (Applied Machine Learning) final project, Group 4: Harshit Kanwar, Purvang Mistry, Balaji Mohan and Yiwei Peng. University of Alberta, Fall 2026.
 
 ## Question
@@ -20,9 +22,13 @@ On a random cross-validation split, partly: the random forest reaches ROC AUC 0.
 
 Reaching 60% recall on the later runs would need 52% of runs reviewed with the selected model, or 44% with the ensemble. Full results, figures and discussion are in the notebook (sections 9 to 15).
 
+![Selected model on the later 471 runs: ROC and precision-recall curves, the confusion matrix at a 20% review budget, and cumulative gain against random review](results/figures/later_evaluation.png)
+
+The selected model on the later runs (notebook section 9). At a 20% review budget it raises 95 alerts: 6 real failures and 89 false alarms, with 20 failures missed. Its gain curve (bottom right) stays close to random review.
+
 ## Response to the feasibility review
 
-Marcin Mizianty's feedback on the feasibility report (score 9.5) had two deductions and five recommendations. Each is answered below, with the notebook section to check.
+Marcin Mizianty's feedback on the feasibility report (score 9.5) had two deductions, four recommendations and an overall direction. Each is answered below, with the notebook section to check.
 
 | Feedback | What we did | Notebook |
 |---|---|---|
@@ -48,6 +54,8 @@ src/
 results/         tables (.csv), figures/ (.png), run_manifest.json, environment.json
                  (results/README.md says which notebook section made each file)
 docs/            feasibility report and final presentation (PDF)
+tests/           pytest checks on the helper module and the data
+.github/workflows/tests.yml   runs the tests on every push
 requirements.txt
 LICENSE          MIT for the code; the dataset keeps its CC BY 4.0 licence
 ```
@@ -73,15 +81,27 @@ On Google Colab, either:
 # open notebooks/SECOM_Final.ipynb and Run All
 ```
 
+The Colab badge at the top opens the notebook straight from GitHub; upload `SECOM_data.xlsx` (from `data/`) to the Files panel before Run All.
+
 Colab ships its own package versions, so random forest scores can differ slightly from the saved outputs. Install `requirements.txt` and restart the runtime to reproduce them exactly.
 
-A full run takes about four minutes on a laptop. All randomness uses seed 42, and the notebook records package versions and the workbook's SHA-256 hash in `results/environment.json`. Results were produced with the versions pinned in `requirements.txt`. Other scikit-learn versions can shift random forest scores slightly.
+A full run takes about four minutes on a laptop. All randomness uses seed 42, and the notebook records package versions and the workbook's SHA-256 hash in `results/environment.json`. Results were produced with Python 3.13 and the versions pinned in `requirements.txt`. Other scikit-learn versions can shift random forest scores slightly.
+
+### Tests
+
+```
+pip install -r requirements.txt
+pytest
+```
+
+The tests check that the sensor filter learns only from training rows, that the 20% alert rule flags the right number of runs, that metrics are blank for a model that can't rank, that every model family fits and scores, that the workbook loads as documented, and that the copy of `secom_utils.py` inside the notebook matches `src/`. GitHub Actions runs them on every push.
 
 ## Method in brief
 
 - Preprocessing (fitted on training rows only, inside one scikit-learn Pipeline): drop constant sensors and sensors more than 50% missing, median imputation, optional missing-value indicators, optional removal of near-duplicate sensors (|r| > 0.95), optional ANOVA top-k selection, standardisation for logistic regression.
 - Models: dummy baseline, L2 logistic regression, random forest, histogram gradient boosting, and an isolation forest novelty detector. Class weights handle the 6.6% failure rate.
 - Evaluation: random stratified 5-fold CV, plus a chronological design. The first 70% of runs (by time) is the development period, split into three expanding windows for tuning and model selection. The final model is refitted on all development runs and scored once on the later 30%.
+- Changes from the feasibility plan (notebook section 6): histogram gradient boosting replaces XGBoost/LightGBM (same model family, native missing values, inside the same pipeline); class weights replace SMOTE (no synthetic runs from 78 failures); ANOVA, L1 and mutual-information selection replace Boruta, with PCA kept for exploration; the RBF SVM was not run, to keep model selection from getting noisier.
 - Extras: comparison with the published UCI baseline, bootstrap confidence intervals, a selection-stability check, a seed-stability check across ten random seeds, a follow-up soft-voting ensemble with L1 and mutual-information sensor selection, cost-sensitivity analysis and the feasibility business case recomputed, drift diagnostics, a PCA view, an expanding vs sliding retraining experiment, and SHAP explanations.
 
 ## Limitations
