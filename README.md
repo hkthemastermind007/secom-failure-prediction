@@ -100,7 +100,7 @@ results/           tables (.csv), figures/ (.png), run_manifest.json, environmen
   pipeline/          metrics.json and later_scores.csv written by src/pipeline.py
 docs/              feasibility report and final presentation (PDF)
 models/            trained model written by the pipeline (not committed; rebuild with the command below)
-requirements.txt, pytest.ini, .github/workflows/tests.yml, LICENSE (MIT for the code; the data keeps its CC BY 4.0 licence)
+requirements.txt, pyproject.toml (lint and type-check settings), pytest.ini, .github/workflows/tests.yml, LICENSE (MIT for the code; the data keeps its CC BY 4.0 licence)
 ```
 
 ## How to run
@@ -147,7 +147,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-The 19 tests cover the pipeline and the reusable components:
+The 20 tests cover the pipeline and the reusable components:
 
 - the pipeline reproduces the reported result end to end (ROC AUC 0.526; 6 caught, 20 missed, 89 false alarms);
 - the chronological split gives 1,096 and 471 runs with 78 and 26 failures, and never puts one timestamp on both sides;
@@ -155,10 +155,18 @@ The 19 tests cover the pipeline and the reusable components:
 - the 20% alert rule flags the right number of runs;
 - metrics are blank for a model that can't rank;
 - every model family fits and scores;
-- the workbook loads as documented;
+- the workbook loads as documented, and the file lookup prefers the exact name over a renamed download;
 - the copy of `secom_utils.py` inside the notebook matches `src/`.
 
-GitHub Actions runs them on every push.
+The code in `src/` is fully type-hinted and documented. Two more checks run with the tests:
+
+```
+pip install ruff mypy pandas-stubs
+ruff check src tests   # style, common bugs, import order, docstrings
+mypy                    # type check of src/
+```
+
+GitHub Actions runs the lint, the type check and the tests on every push.
 
 ## Method in brief
 
