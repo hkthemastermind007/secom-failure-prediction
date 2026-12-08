@@ -8,3 +8,6 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Trained models (rebuild with: python src/pipeline.py train)
+models/

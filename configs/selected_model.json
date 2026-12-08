@@ -1,0 +1,9 @@
+{
+  "model": "Random forest",
+  "feature_set": "cleaned",
+  "params": {"min_samples_leaf": 1, "max_features": "sqrt"},
+  "development_fraction": 0.70,
+  "review_fraction": 0.20,
+  "target_recall": 0.60,
+  "_source": "Chosen in research/SECOM_Final.ipynb sections 7 and 8: highest mean average precision over three expanding development windows."
+}

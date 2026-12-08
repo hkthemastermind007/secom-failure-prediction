@@ -1,0 +1,29 @@
+{
+  "evaluation_runs": 471,
+  "evaluation_failures": 26,
+  "evaluation_period": [
+    "2008-09-26 03:12:00",
+    "2008-10-17 06:07:00"
+  ],
+  "review_fraction": 0.2,
+  "ROC_AUC": 0.5262748487467588,
+  "Average_precision": 0.06298093156660914,
+  "Precision": 0.06315789473684211,
+  "Recall": 0.23076923076923078,
+  "F2": 0.1507537688442211,
+  "Alert_rate": 0.20169851380042464,
+  "TN": 356,
+  "FP": 89,
+  "FN": 20,
+  "TP": 6,
+  "Prevalence": 0.055201698513800426,
+  "ROC_AUC_95CI": [
+    0.4164995678478824,
+    0.6328025064822818
+  ],
+  "ROC_AUC_p_value": 0.6524950181803206,
+  "Random_review_AP": 0.055201698513800426,
+  "Random_review_recall": 0.2,
+  "Review_needed_for_target_recall": 0.524416135881104,
+  "Target_recall": 0.6
+}
