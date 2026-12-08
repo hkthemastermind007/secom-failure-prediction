@@ -5,7 +5,7 @@ This file shows how the project's code is organised today, and how the selected 
 ## 1. What the repository does today
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["data/SECOM_data.xlsx<br/>1,567 runs, 590 sensors"] --> B["load_secom<br/>validate, sort by time"]
     B --> C["chronological_split<br/>first 70% / last 30%"]
     C -->|"1,096 development runs"| D["make_model pipeline<br/>SensorFilter → median imputer → random forest"]
