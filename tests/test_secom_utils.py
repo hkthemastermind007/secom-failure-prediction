@@ -107,3 +107,15 @@ def test_workbook_loads_as_documented():
     assert S.shape == (1567, 590)
     assert int(y.sum()) == 104
     assert d['Timestamp'].is_monotonic_increasing
+
+
+def test_find_workbook_prefers_exact_name_then_renamed_download(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(su, 'COLAB_FOLDERS', ())
+    with pytest.raises(FileNotFoundError):
+        su.find_workbook()
+    (tmp_path / 'SECOM_data (1).xlsx').touch()
+    assert su.find_workbook().name == 'SECOM_data (1).xlsx'
+    (tmp_path / 'SECOM_data.xlsx').touch()
+    assert su.find_workbook().name == 'SECOM_data.xlsx'
+    assert su.find_workbook('elsewhere.xlsx') == Path('elsewhere.xlsx')
